@@ -64,17 +64,16 @@
       <h1>Continuous Fuzzing &amp; Assembly Validation</h1>
       <p class="lead">
         Standard sanitizers cannot instrument hand-written assembly.
-        <strong><code>BMC-GAUNTLET</code></strong> pairs hardware <code>PROT_NONE</code> guard pages, ABI register-poison trampolines,
+        <strong><code>BMC-GAUNTLET</code></strong> runs 24/7 pairing hardware <code>PROT_NONE</code> guard pages, ABI register-poison trampolines,
         7 in-process Bitcoin Core v32.1 / <code>libsecp256k1</code> differential oracles, real DER/ECDSA/Schnorr script fuzzing, and Valgrind <code>ctgrind_secp256k1</code> + <code>ctgrind_custody</code> proofs across
         21 Linux x86-64 <code>libFuzzer</code> targets and 9 native macOS Apple Silicon AArch64 targets.
       </p>
 
-      <div class="callout warn" id="campaign-status">
-        <div class="callout-title">Campaign Status (2026-12-05): Temporarily Paused</div>
+      <div class="callout info" id="campaign-status">
+        <div class="callout-title">Campaign Status: Active (Low-Footprint 24/7 Mode)</div>
         <p style="margin-bottom:0;">
-          Continuous 24/7 fuzzing on both the Linux x86-64 and macOS Apple Silicon hosts (plus the nightly ledger publisher) was intentionally paused on <code>2026-12-05T13:55Z</code> while host compute resources are allocated to other projects.
-          The ledger below reflects the final pre-halt cumulative totals (<strong>2.98T</strong> executions, <strong>289.39B</strong> Core v32.1 differential checks, <strong>0 crashes</strong>, <code>ctgrind</code> <strong>PASS</strong>).
-          All evolved corpora and stats are preserved on disk for resumption, and GitHub Actions CI fuzz replay, smoke, and <code>ctgrind</code> gates remain active on every commit.
+          Both continuous fuzzing hosts (Linux x86-64 <code>bmc-fuzz.service</code> and macOS Apple Silicon <code>com.bmc.fuzz</code>, plus the nightly ledger publisher) are running continuously at <strong>1 worker per host</strong> (<code>FUZZ_WORKERS=1</code>, <code>Nice=19</code>, Linux <code>CPUQuota=100%</code> + <code>IOSchedulingClass=idle</code>) while host capacity is shared with other projects.
+          GitHub Actions CI fuzz replay, mutation smoke, and Valgrind <code>ctgrind</code> gates also run on every push and pull request.
         </p>
       </div>
 

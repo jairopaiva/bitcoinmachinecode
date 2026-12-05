@@ -3,19 +3,16 @@
 Dated, evidence-backed ledger of continuous assembly-native and C adversarial fuzzing
 for Bitcoin Machine Code (`bmc`), complementing [`docs/PARITY_ATTESTATION.md`](../PARITY_ATTESTATION.md).
 
-> **Campaign Status (2026-12-05): Temporarily Paused.**
-> Both continuous fuzzing runners (Linux x86-64 `bmc-fuzz.service` and macOS ARM64 `com.bmc.fuzz`, along with the nightly attestation publisher `bmc-fuzz-publish.timer`) were intentionally halted on `2026-12-05T13:55Z` while host compute resources are temporarily allocated to other projects.
-> The snapshot below preserves the final pre-halt cumulative ledger (**2.98T** combined executions, **289.39B** Bitcoin Core v32.1 differential checks, **0 crashes / 0 mismatches**, Valgrind `ctgrind_secp256k1` + `ctgrind_custody` **PASS**).
-> All live corpora (`corpus_live/`) and stats ledgers are preserved on disk for clean resumption, and GitHub Actions CI fuzz replay, mutation smoke, and Valgrind `ctgrind` gates remain active on every push and pull request.
-> To resume: `sudo systemctl enable --now bmc-fuzz bmc-fuzz-publish.timer` (Linux) and `launchctl enable gui/$(id -u)/com.bmc.fuzz && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.bmc.fuzz.plist` (macOS).
+> **Campaign Status (2026-12-05): Active (Low-Footprint Mode).**
+> Continuous 24/7 fuzzing on both hosts (Linux x86-64 `bmc-fuzz.service` and macOS ARM64 `com.bmc.fuzz`, plus the nightly ledger publisher `bmc-fuzz-publish.timer`) resumed on `2026-12-05T16:41Z` at **1 worker per host** (`FUZZ_WORKERS=1`, `Nice=19`, Linux `CPUQuota=100%` + `IOSchedulingClass=idle`) so background validation continues continuously while leaving host capacity free for other projects.
 
 ## Latest Cumulative Snapshot
 
 - **Updated (UTC):** `2026-12-05T13:55:00Z`
 - **Campaign Start (UTC):** `2026-11-28T06:43:09Z`
 - **Commit Verified:** `d9fbf8eb` (`v0.9.0`)
-- **Primary Runner (Linux x86-64):** `Linux x86_64` (`bmc-fuzz.service`, `6 workers`, `Nice=19`, `IOSchedulingClass=idle`)
-- **Secondary Runner (macOS ARM64):** `Darwin arm64` (`com.bmc.fuzz` LaunchAgent, `6 workers`, `Nice=19`, native Apple Silicon AArch64 + ASan/UBSan, updated `2026-12-05T13:52:36Z` at commit `d9fbf8eb`)
+- **Primary Runner (Linux x86-64):** `Linux x86_64` (`bmc-fuzz.service`, `1 worker`, `Nice=19`, `IOSchedulingClass=idle`, `CPUQuota=100%`)
+- **Secondary Runner (macOS ARM64):** `Darwin arm64` (`com.bmc.fuzz` LaunchAgent, `1 worker`, `Nice=19`, native Apple Silicon AArch64 + ASan/UBSan, updated `2026-12-05T13:52:36Z` at commit `d9fbf8eb`)
 - **Fuzzing Engine:** `Clang libFuzzer (coverage-guided) + Core qa-assets + PROT_NONE + ABI Poison`
 - **Differential Oracle:** `Bitcoin Core v32.1 (in-process static oracle libs)`
 - **Combined Cross-ISA Executions:** **2983.80B (2,983,800,248,454)** across **24327** completed slices (**1195.07 fuzz-hours**)
