@@ -454,6 +454,8 @@ asm/daemon/bmc_merge_index_runs
 asm/daemon/bmc_build_addr_hist
 asm/daemon/bmc_build_coinstats_hist
 asm/daemon/bmc_build_txospender_index
+asm/daemon/bmc_undo_repair
+asm/tests/test_undo_repair
 # the *.run-<date> copies a bench run pins beside the builder it used
 asm/daemon/bmc_build_*.run-*
 asm/daemon/bmc_build_tx_index

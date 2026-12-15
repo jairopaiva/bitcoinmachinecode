@@ -5,10 +5,14 @@ fuzz_cons_asm
 fuzz_miniscript
 fuzz_wallet_addr
 fuzz_rpc_json
+fuzz_rpc_http
+fuzz_undo_v3
+fuzz_wallet_crypter
 fuzz_script_diff_inproc
 lf_*
 cov_*
 ctgrind_secp256k1
+ctgrind_custody
 .cov_objs/
 *.o
 *.profraw

@@ -169,12 +169,17 @@ int it_tick(itrail_t* t, long covered, int nruns, long applied, long long now,
             t->state = IT_IDLE;
         } else {
             t->failures++;
-            t->next_allowed = now + IT_BACKOFF_S;
+            long wait_s = IT_BACKOFF_S;
+            for (int s = 1; s < t->failures && wait_s < IT_BACKOFF_MAX_S; s++){
+                if (wait_s > IT_BACKOFF_MAX_S / 2) wait_s = IT_BACKOFF_MAX_S;
+                else wait_s *= 2;
+            }
+            t->next_allowed = now + wait_s;
             t->state = IT_BACKOFF;
             snprintf(t->why, sizeof t->why, "the %s %s (pid %d) failed after %llds (%s %d); retrying in %ld s (failure %d in a row)",
                      t->name, t->kind == 1 ? "builder" : "merger", (int)was, secs,
                      WIFEXITED(st) ? "exit" : "signal", WIFEXITED(st) ? WEXITSTATUS(st) : (WIFSIGNALED(st) ? WTERMSIG(st) : -1),
-                     IT_BACKOFF_S, t->failures);
+                     wait_s, t->failures);
             fprintf(stderr, "[%s] trail: %s\n", t->name, t->why);
             return t->state;
         }

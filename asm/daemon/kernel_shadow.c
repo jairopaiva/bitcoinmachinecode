@@ -62,6 +62,8 @@ typedef BTCK_ABI const btck_BlockTreeEntry* (*fn_chain_get_tip)(const btck_Chain
 typedef BTCK_ABI int32_t (*fn_entry_get_height)(const btck_BlockTreeEntry*);
 typedef BTCK_ABI const btck_BlockHash* (*fn_entry_get_hash)(const btck_BlockTreeEntry*);
 typedef BTCK_ABI void (*fn_hash_to_bytes)(const btck_BlockHash*, unsigned char[32]);
+typedef BTCK_ABI void (*fn_csm_opts_set_workers)(btck_ChainstateManagerOptions*, int);
+typedef BTCK_ABI int (*fn_csm_opts_set_dbcache)(btck_ChainstateManagerOptions*, uint64_t);
 
 static struct {
     int mode;
@@ -90,6 +92,8 @@ static struct {
     fn_entry_get_height            entry_get_height;
     fn_entry_get_hash              entry_get_hash;
     fn_hash_to_bytes               hash_to_bytes;
+    fn_csm_opts_set_workers        csm_opts_set_workers;
+    fn_csm_opts_set_dbcache        csm_opts_set_dbcache;
     uint64_t blocks_checked;
     uint64_t blocks_agreed;
     uint64_t divergences;
@@ -213,6 +217,8 @@ int ks_init(int mode, const char* lib_path, const char* chain_name,
     g_ks.entry_get_height     = (fn_entry_get_height)ks_raw_sym(g_ks.dl, "btck_block_tree_entry_get_height");
     g_ks.entry_get_hash       = (fn_entry_get_hash)ks_raw_sym(g_ks.dl, "btck_block_tree_entry_get_block_hash");
     g_ks.hash_to_bytes        = (fn_hash_to_bytes)ks_raw_sym(g_ks.dl, "btck_block_hash_to_bytes");
+    g_ks.csm_opts_set_workers = (fn_csm_opts_set_workers)ks_raw_sym(g_ks.dl, "btck_chainstate_manager_options_set_worker_threads_num");
+    g_ks.csm_opts_set_dbcache = (fn_csm_opts_set_dbcache)ks_raw_sym(g_ks.dl, "btck_chainstate_manager_options_set_database_cache_bytes");
 
     char kdir[640], bdir[700];
     snprintf(kdir, sizeof kdir, "%s/kernel_shadow", (datadir && datadir[0]) ? datadir : ".");
@@ -233,6 +239,20 @@ int ks_init(int mode, const char* lib_path, const char* chain_name,
     btck_ChainstateManagerOptions* mopts =
         g_ks.csm_opts_create(g_ks.ctx, kdir, strlen(kdir), bdir, strlen(bdir));
     if (!mopts){ ks_set_err("btck_chainstate_manager_options_create failed"); ks_shutdown(); return 0; }
+    if (g_ks.csm_opts_set_workers){
+        const char* env_t = getenv("BMC_KERNEL_THREADS");
+        if (env_t && env_t[0]){
+            int nt = atoi(env_t);
+            if (nt > 0) g_ks.csm_opts_set_workers(mopts, nt > 15 ? 15 : nt);
+        }
+    }
+    if (g_ks.csm_opts_set_dbcache){
+        const char* env_mb = getenv("BMC_KERNEL_DBCACHE_MB");
+        if (env_mb && env_mb[0]){
+            unsigned long long mb = strtoull(env_mb, NULL, 10);
+            if (mb >= 4) (void)g_ks.csm_opts_set_dbcache(mopts, mb * 1024ULL * 1024ULL);
+        }
+    }
     g_ks.csm = g_ks.csm_create(mopts);
     g_ks.csm_opts_destroy(mopts);
     if (!g_ks.csm){ ks_set_err("btck_chainstate_manager_create failed"); ks_shutdown(); return 0; }

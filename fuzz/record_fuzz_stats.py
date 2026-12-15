@@ -226,11 +226,11 @@ def render_markdown(stats: dict, arm64_stats: dict | None = None) -> str:
         f"- **Updated (UTC):** `{stats.get('updated_utc', 'unknown')}`",
         f"- **Campaign Start (UTC):** `{stats.get('started_utc', 'unknown')}`",
         f"- **Commit Verified:** `{stats.get('git_commit', 'unknown')}` (`{ver}`)",
-        f"- **Primary Runner (Linux x86-64):** `{stats.get('os', 'Linux')} {stats.get('arch', 'x86_64')}` (`bmc-fuzz.service`, `6 workers`, `Nice=19`, `IOSchedulingClass=idle`)",
+        f"- **Primary Runner (Linux x86-64):** `{stats.get('os', 'Linux')} {stats.get('arch', 'x86_64')}` (`bmc-fuzz.service`, idle-priority `Nice=19`, `IOSchedulingClass=idle`)",
     ]
     if arm_execs > 0:
         lines.append(
-            f"- **Secondary Runner (macOS ARM64):** `Darwin arm64` (`com.bmc.fuzz` LaunchAgent, `6 workers`, `Nice=19`, native Apple Silicon AArch64 + ASan/UBSan, updated `{(arm64_stats or {}).get('updated_utc', 'unknown')}` at commit `{(arm64_stats or {}).get('git_commit', 'unknown')}`)"
+            f"- **Secondary Runner (macOS ARM64):** `Darwin arm64` (`com.bmc.fuzz` LaunchAgent, idle-priority `Nice=19`, native Apple Silicon AArch64 + ASan/UBSan, updated `{(arm64_stats or {}).get('updated_utc', 'unknown')}` at commit `{(arm64_stats or {}).get('git_commit', 'unknown')}`)"
         )
     lines += [
         f"- **Fuzzing Engine:** `{engine}`",
@@ -332,7 +332,7 @@ def render_markdown(stats: dict, arm64_stats: dict | None = None) -> str:
         "## Methodology & Honest Scope Limits",
         "",
         "- **Assembly guard pages & ABI poison (`fuzz/guard_buf.h`, `fuzz/abi_poison.S`):** Every input to `tx_parse`/`tx_txid`, `script_eval`, `cons_verify`, `bech32_*`, `sha256_full`, `ecdsa_verify`, `muhash`, and `p2p`/`cmpct` is wrapped in a hand-authored ABI register-poison trampoline (verifying every callee-saved GPR/SIMD register + x86-64 `DF==0` on every call) and tested flush against both upper and lower `PROT_NONE` guard pages.",
-        "- **18-Target `BMC-GAUNTLET` Coverage-Guided Engine & Core `qa-assets`:** Continuous fuzzing runs 6 idle-priority Clang `libFuzzer` workers seeded from Bitcoin Core's public `qa-assets` fuzz corpora (48,000+ inputs across all 18 targets), including **7 in-process Bitcoin Core v31.1 / `libsecp256k1` differential oracles** (`EvalScript`, `CTransaction`, `MuHash3072`, `libsecp256k1`, `BIP324Cipher`, `bech32`/`CSHA256`, `GCSFilter`), stateful cluster-mempool &amp; LSM storage chaos, ASan+UBSan on C boundaries, `llvm-cov` coverage telemetry, Valgrind `ctgrind` constant-time proof, and ARM64 cross-ISA corpus replay.",
+        "- **21-Target `BMC-GAUNTLET` Coverage-Guided Engine & Core `qa-assets`:** Continuous fuzzing runs idle-priority Clang `libFuzzer` workers seeded from Bitcoin Core's public `qa-assets` fuzz corpora (48,000+ inputs across all 21 Linux targets + 9 macOS ARM64 targets), including **7 in-process Bitcoin Core v32.1 / `libsecp256k1` differential oracles** (`EvalScript`, `CTransaction`, `MuHash3072`, `libsecp256k1`, `BIP324Cipher`, `bech32`/`CSHA256`, `GCSFilter`), custody AEAD/undo/RPC-HTTP harnesses, stateful cluster-mempool &amp; LSM storage chaos, ASan+UBSan on C boundaries, `llvm-cov` coverage telemetry, Valgrind `ctgrind_secp256k1` + `ctgrind_custody` constant-time proofs, and ARM64 cross-ISA corpus replay.",
         "- **Honest Scope Limits:** Sustained multi-month soak duration is still accruing, live multi-node adversarial P2P network fuzzing over sockets is separate from in-process framing fuzzing, and upstream `bitcoinfuzz` ecosystem registration remains a follow-on milestone.",
         "",
         "## Reproducing & Updating This Ledger",

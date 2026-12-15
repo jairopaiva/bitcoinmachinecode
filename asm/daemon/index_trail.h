@@ -20,6 +20,7 @@
 #include <sys/types.h>
 enum { IT_IDLE = 0, IT_CURRENT, IT_BUILDING, IT_MERGING, IT_BACKOFF, IT_DISABLED, IT_NO_BUILDER };
 #define IT_BACKOFF_S 600L
+#define IT_BACKOFF_MAX_S 21600L /* 6-hour cap on exponential retry backoff */
 typedef struct {
     char name[32];          /* the run set's name and the log tag: "txindex" */
     char builder[600];      /* <builder> <chaindir> <from> <to> <runfile> */

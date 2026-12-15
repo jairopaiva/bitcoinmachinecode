@@ -49,10 +49,28 @@ typedef struct { u8 txid[32]; u32 vout; u32 height; u32 txpos; u32 vin; } spendr
 #pragma pack(pop)
 static FILE* kb[NB]; static FILE* ob[NB]; static FILE* sb_[NB];
 static int g_run_mode;                       /* [from,to] with undo: no outref/spendref join */
+static int g_tmp_cleanup_active;
+static char g_out_tmp_path[340];
 typedef struct { u8 prevout[36]; u32 txpos, vin; } run_in_t;
 static run_in_t* g_ins; static long g_nins, g_inscap; static u32 g_run_height;
 static u64 n_fund, n_out, n_spendref, n_spend, n_unmatched;
 static char* nm(char* b, const char* pfx, int i){ sprintf(b, "%s_b%03d.tmp", pfx, i); return b; }
+static void cleanup_tmp_files(void){
+    if (!g_tmp_cleanup_active) return;
+    char b[64];
+    for (int i = 0; i < NB; i++){
+        if (kb[i]){ fclose(kb[i]); kb[i] = 0; }
+        if (ob[i]){ fclose(ob[i]); ob[i] = 0; }
+        if (sb_[i]){ fclose(sb_[i]); sb_[i] = 0; }
+        unlink(nm(b, "ahk", i));
+        if (!g_run_mode){
+            unlink(nm(b, "aho", i));
+            unlink(nm(b, "ahs", i));
+        }
+    }
+    if (g_out_tmp_path[0]) unlink(g_out_tmp_path);
+    g_tmp_cleanup_active = 0;
+}
 static u64 rdvi(const u8* p, const u8* end, u64* used){
     if (p >= end){ *used = 0; return 0; }
     if (p[0] < 0xfd){ *used = 1; return p[0]; }
@@ -159,6 +177,9 @@ int main(int argc, char** argv){
     if (tip < 0){ fprintf(stderr, "empty store\n"); return 1; }
     if (from_h < 0 || to_h < from_h){ fprintf(stderr, "empty height range\n"); return 1; }
     snprintf(tmp_name, sizeof tmp_name, "%s.tmp", out_name);
+    snprintf(g_out_tmp_path, sizeof g_out_tmp_path, "%s", tmp_name);
+    atexit(cleanup_tmp_files);
+    g_tmp_cleanup_active = 1;
     fprintf(stderr, "[addrhist] dir=%s tip=%ld range=[%ld,%ld]%s -> %s\n", argv[1], tip, from_h, to_h, g_run_mode ? " (run: spends from undo)" : "", out_name);
     char b[64];
     /* The key buckets feed pass 3 and both modes need them. The outref and
@@ -190,7 +211,7 @@ int main(int argc, char** argv){
         }
         if (h % 20000 == 0) fprintf(stderr, "[addrhist] pass1 %ld/%ld (%llu funds, %llu spendrefs, %llds)\n", h, to_h, (unsigned long long)n_fund, (unsigned long long)n_spendref, (long long)(time(NULL) - t0));
     }
-    if (!g_run_mode) for (int i = 0; i < NB; i++){ fclose(ob[i]); fclose(sb_[i]); }
+    if (!g_run_mode) for (int i = 0; i < NB; i++){ fclose(ob[i]); ob[i] = 0; fclose(sb_[i]); sb_[i] = 0; }
     fprintf(stderr, "[addrhist] pass1 done: %llu funds, %llu spendrefs, %llds\n", (unsigned long long)n_fund, (unsigned long long)n_spendref, (long long)(time(NULL) - t0));
     /* pass 2: join (whole-chain mode only; a run got its spends from undo) */
     for (int i = 0; i < NB && !g_run_mode; i++){
@@ -208,7 +229,7 @@ int main(int argc, char** argv){
         free(o); free(s); unlink(nm(b, "aho", i)); unlink(nm(b, "ahs", i));
         if (i % 32 == 0) fprintf(stderr, "[addrhist] pass2 bucket %d/%d (%llu spends, %llu unmatched, %llds)\n", i, NB, (unsigned long long)n_spend, (unsigned long long)n_unmatched, (long long)(time(NULL) - t0));
     }
-    for (int i = 0; i < NB; i++) fclose(kb[i]);
+    for (int i = 0; i < NB; i++){ fclose(kb[i]); kb[i] = 0; }
     fprintf(stderr, "[addrhist] pass2 done: %llu spends, %llu unmatched (non-standard prevouts are expected here), %llds\n", (unsigned long long)n_spend, (unsigned long long)n_unmatched, (long long)(time(NULL) - t0));
     /* pass 3: groups */
     FILE* out = fopen(tmp_name, "wb"); if (!out){ perror("open output"); return 1; }
@@ -235,6 +256,7 @@ int main(int argc, char** argv){
     if (fflush(out) != 0 || fseek(out, 0, SEEK_SET) != 0 || fwrite(&hd, 1, sizeof hd, out) != sizeof hd || fflush(out) != 0 || fsync(fileno(out)) != 0){ perror("write header"); return 1; }
     fclose(out);
     if (rename(tmp_name, out_name)){ perror("rename"); return 1; }
+    g_tmp_cleanup_active = 0;
     fprintf(stderr, "[addrhist] DONE: %llu keys, %llu events (%llu funds, %llu spends), to height %ld, %.2f GB, %llds\n",
             (unsigned long long)groups, (unsigned long long)hd.n_events, (unsigned long long)n_fund, (unsigned long long)n_spend, to_h, (double)(hd.sparse_off + sp_n * AH_SPARSE_BYTES) / 1e9, (long long)(time(NULL) - t0));
     return 0;

@@ -145,7 +145,7 @@ def render_arm64_html(arm64_stats: dict | None, arm_totals: dict) -> str:
         )
     rows.append(
         f"            <tr>\n"
-        f"              <td><strong>Total (macOS ARM64 - 6 Targets)</strong></td>\n"
+        f"              <td><strong>Total (macOS ARM64 - {len(ARM64_TABLE_META)} Targets)</strong></td>\n"
         f"              <td>Snapshot <code>{updated}</code> (commit <code>{commit}</code> &middot; {mins:.1f} min)</td>\n"
         f"              <td class=\"num\"><strong>{arm_totals['total_slices']}</strong></td>\n"
         f"              <td class=\"num\"><strong>{arm_totals['total_execs']:,}</strong></td>\n"
@@ -158,7 +158,7 @@ def render_arm64_html(arm64_stats: dict | None, arm_totals: dict) -> str:
         '<div id="arm64-ledger">\n'
         '      <h3>macOS Apple Silicon (AArch64) Nightly Ledger (<code>Darwin arm64</code>)</h3>\n'
         '      <p>\n'
-        '        Dedicated 6-worker background runner on Apple Silicon exercising native <code>port/osx/*.S</code> AArch64 assembly\n'
+        '        Dedicated background runner on Apple Silicon exercising native <code>port/osx/*.S</code> AArch64 assembly\n'
         '        with hardware <code>PROT_NONE</code> guard pages, ARM64 ABI register-poison trampolines, and ASan/UBSan C boundary harnesses:\n'
         '      </p>\n'
         '      <div class="table-wrap">\n'
@@ -213,7 +213,7 @@ def update_fuzzing_html(path: str, stats: dict, totals: dict, arm64_stats: dict 
     txt = sub_once(
         txt,
         r'(<meta name="twitter:description" content=")[^"]*(">)',
-        rf'\g<1>18-target Linux x86-64 + 6-target macOS ARM64 BMC-GAUNTLET fuzzing, 7 Core v32.1 differential oracles, Valgrind ctgrind constant-time verification, and {tot_short}+ cumulative executions.\g<2>',
+        rf'\g<1>{n_targets}-target Linux x86-64 + {len(ARM64_TABLE_META)}-target macOS ARM64 BMC-GAUNTLET fuzzing, 7 Core v32.1 differential oracles, Valgrind ctgrind constant-time verification, and {tot_short}+ cumulative executions.\g<2>',
         "fuzzing.html twitter:description",
     )
 
@@ -236,12 +236,12 @@ def update_fuzzing_html(path: str, stats: dict, totals: dict, arm64_stats: dict 
         cov_detail = (
             f"<code>llvm-cov</code> {lines_pct:.1f}% lines / {branches_pct:.1f}% branches &middot; <code>ctgrind</code> {ct_status}"
             if (lines_pct is not None and branches_pct is not None)
-            else f"6-worker <code>libFuzzer</code> + <code>ctgrind</code> {ct_status}"
+            else f"<code>libFuzzer</code> + <code>ctgrind</code> {ct_status}"
         )
         txt = sub_once(
             txt,
             r'(<div class="metric" id="cov-metric">\s*<div class="metric-val">)[^<]*(</div>\s*<div class="metric-label">).*?(</div>\s*</div>)',
-            rf'\g<1>{tot_corpus:,} Seeds\g<2>18-target x86-64 <code>libFuzzer</code> + 6-target macOS ARM64 &middot; {cov_detail}\g<3>',
+            rf'\g<1>{tot_corpus:,} Seeds\g<2>{n_targets}-target x86-64 <code>libFuzzer</code> + {len(ARM64_TABLE_META)}-target macOS ARM64 &middot; {cov_detail}\g<3>',
             "fuzzing.html cov-metric card",
         )
 
@@ -251,7 +251,7 @@ def update_fuzzing_html(path: str, stats: dict, totals: dict, arm64_stats: dict 
     if arm_totals["total_execs"] > 0:
         arm_li = (
             f'          <li><strong>macOS Apple Silicon (<code>Darwin arm64</code>):</strong> <strong>{arm_totals["total_execs"]:,}</strong> native executions '
-            f'across 6 workers ({arm_totals["total_slices"]} slices, {arm_totals["total_crashes"]} crashes, updated <code>{(arm64_stats or {}).get("updated_utc", "")}</code>).</li>\n'
+            f'across {len(ARM64_TABLE_META)} targets ({arm_totals["total_slices"]} slices, {arm_totals["total_crashes"]} crashes, updated <code>{(arm64_stats or {}).get("updated_utc", "")}</code>).</li>\n'
         )
     callout_html = (
         f'<div class="callout ok" id="verified-snapshot">\n'

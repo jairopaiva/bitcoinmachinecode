@@ -110,17 +110,25 @@ int main(void){
     ck("builder spawned for [300,399]", st == IT_BUILDING && g_last_from == 300 && g_last_to == 399);
     st = tick_until_reaped(&t, 299, 1, 500, &now);
     ck("a non-zero exit -> backoff, run NOT reported", st == IT_BACKOFF && g_nreported == 3);
+    /* inside the initial backoff: no spawn; subsequent failures double up to IT_BACKOFF_MAX_S */
     int spawns_before = g_spawns;
     st = it_tick(&t, 299, 1, 500, now + 5, on_run, 0);
     ck("inside the backoff: no spawn", st == IT_BACKOFF && g_spawns == spawns_before);
     now += IT_BACKOFF_S + 1;
-    for (int i = 0; i < 5; i++){
+    long expected_wait = IT_BACKOFF_S;
+    for (int i = 0; i < 6; i++){
         st = it_tick(&t, 299, 1, 500, ++now, on_run, 0);
         ck(i == 0 ? "after the backoff: retried" : "retried again (no attempt cap)", st == IT_BUILDING);
         st = tick_until_reaped(&t, 299, 1, 500, &now);
-        now += IT_BACKOFF_S + 1;
+        expected_wait = (expected_wait > IT_BACKOFF_MAX_S / 2) ? IT_BACKOFF_MAX_S : expected_wait * 2;
+        if (i == 0){
+            int sp_mid = g_spawns;
+            int st_mid = it_tick(&t, 299, 1, 500, now + IT_BACKOFF_S + 1, on_run, 0);
+            ck("second failure doubles backoff beyond initial IT_BACKOFF_S", st_mid == IT_BACKOFF && g_spawns == sp_mid);
+        }
+        now += expected_wait + 1;
     }
-    ck("six failures in a row and still willing", t.failures == 6 && st == IT_BACKOFF);
+    ck("seven failures in a row and capped at IT_BACKOFF_MAX_S", t.failures == 7 && st == IT_BACKOFF && expected_wait == IT_BACKOFF_MAX_S);
     g_exit_code = 0;
     st = it_tick(&t, 299, 1, 500, ++now, on_run, 0);
     st = tick_until_reaped(&t, 399, 2, ONE_SHORT(399), &now);
