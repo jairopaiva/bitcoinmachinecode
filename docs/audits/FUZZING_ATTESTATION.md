@@ -5,47 +5,47 @@ for Bitcoin Machine Code (`bmc`), complementing [`docs/PARITY_ATTESTATION.md`](.
 
 ## Latest Cumulative Snapshot
 
-- **Updated (UTC):** `2026-12-16T05:58:59Z`
+- **Updated (UTC):** `2026-12-17T06:01:42Z`
 - **Campaign Start (UTC):** `2026-11-28T06:43:09Z`
 - **Commit Verified:** `45c117f3` (`v0.9.0`)
 - **Primary Runner (Linux x86-64):** `Linux x86_64` (`bmc-fuzz.service`, idle-priority `Nice=19`, `IOSchedulingClass=idle`)
 - **Secondary Runner (macOS ARM64):** `Darwin arm64` (`com.bmc.fuzz` LaunchAgent, idle-priority `Nice=19`, native Apple Silicon AArch64 + ASan/UBSan, updated `2026-12-16T03:21:28Z` at commit `45c117f3`)
 - **Fuzzing Engine:** `Clang libFuzzer (coverage-guided) + Core qa-assets + PROT_NONE + ABI Poison`
 - **Differential Oracle:** `Bitcoin Core v32.1 (in-process static oracle libs)`
-- **Combined Cross-ISA Executions:** **3326.47B (3,326,468,697,438)** across **26635** completed slices (**1310.80 fuzz-hours**)
-- **Linux x86-64 Executions:** **1825.74B (1,825,740,900,190)** (15477 slices, 752.90 fuzz-hours)
+- **Combined Cross-ISA Executions:** **3378.16B (3,378,158,870,191)** across **27113** completed slices (**1334.84 fuzz-hours**)
+- **Linux x86-64 Executions:** **1877.43B (1,877,431,072,943)** (15955 slices, 776.94 fuzz-hours)
 - **macOS Apple Silicon (AArch64) Executions:** **1500.73B (1,500,727,797,248)** (11158 slices, 557.90 fuzz-hours, 0 crashes)
-- **In-Process Core v32.1 Script Differential Executions:** **105.43B (105,425,295,418)** (0 mismatches)
-- **Active Coverage-Guided Corpus:** **189,693** unique inputs (**12,455** libFuzzer edges)
+- **In-Process Core v32.1 Script Differential Executions:** **108.24B (108,236,030,960)** (0 mismatches)
+- **Active Coverage-Guided Corpus:** **191,155** unique inputs (**12,455** libFuzzer edges)
 - **Unresolved Crashes / Mismatches (All Platforms):** **0**
 - **LLVM C-Boundary Coverage (`llvm-cov`):** **60.1%** lines (2789/4640), **59.2%** branches (3873/6542), **58.3%** functions
-- **Constant-Time Secret-Taint Proof (`valgrind ctgrind` on `secp256k1_point_ct.asm`):** **PASS** (verified `2026-12-16T00:48:09Z`, 0 secret-dependent branches/loads)
+- **Constant-Time Secret-Taint Proof (`valgrind ctgrind` on `secp256k1_point_ct.asm`):** **PASS** (verified `2026-12-17T03:12:42Z`, 0 secret-dependent branches/loads)
 
 ### Linux x86-64 Per-Target Cumulative Breakdown
 
 | Target | Surface Under Test | Slices | Total Executions | Avg Rate | Corpus | Edges | Crashes |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `fuzz_tx_asm` | x86-64 NASM (`bitcoin_tx.asm`) | 903 | 474,305,756,393 | 3.16M/s | 1,217 | 15 | 0 |
-| `fuzz_script_asm` | x86-64 NASM (`bitcoin_interp.asm`) | 902 | 109,902,195,464 | 733.9k/s | 10,464 | 63 | 0 |
-| `fuzz_cons_asm` | x86-64 NASM (`bitcoin_cons.asm`) | 902 | 542,259,596,357 | 3.62M/s | 814 | 9 | 0 |
-| `fuzz_miniscript` | C (`miniscript.c`) + ASan/UBSan | 899 | 5,794,391,864 | 38.8k/s | 43,649 | 3,197 | 0 |
-| `fuzz_wallet_addr` | C + asm (`wallet_core.c`, `bech32`) + ASan/UBSan | 900 | 53,270,885,662 | 356.4k/s | 214 | 105 | 0 |
-| `fuzz_rpc_json` | C (`rpc_json.c`) + ASan/UBSan | 897 | 4,765,803,983 | 32.0k/s | 27,681 | 865 | 0 |
-| `fuzz_script_diff_inproc` | x86-64 NASM vs Bitcoin Core v32.1 (`EvalScript`) | 850 | 105,425,295,418 | 704.8k/s | 9,133 | 120 | 0 |
-| `fuzz_tx_diff_core` | x86-64 NASM vs Core v32.1 (`CTransaction`) | 784 | 27,203,001,804 | 192.4k/s | 4,107 | 165 | 0 |
-| `fuzz_muhash_diff` | x86-64 NASM vs Core v32.1 (`MuHash3072`) | 783 | 3,064,993,554 | 21.7k/s | 732 | 32 | 0 |
-| `fuzz_secp256k1_diff` | x86-64 NASM vs `libsecp256k1.a` | 783 | 1,398,054,308 | 9.9k/s | 3,101 | 56 | 0 |
-| `fuzz_bip324_diff` | C + asm vs Core v32.1 (`BIP324Cipher`) | 783 | 1,236,175,613 | 8.8k/s | 1,909 | 208 | 0 |
-| `fuzz_bech32_diff` | x86-64 NASM vs Core v32.1 (`bech32`, `CSHA256`) | 783 | 149,462,787,226 | 1.06M/s | 54 | 41 | 0 |
-| `fuzz_blockfilter_diff` | C (`block_filter.c`) vs Core v32.1 (`GCSFilter`) | 782 | 24,123,234,164 | 171.0k/s | 30,134 | 120 | 0 |
-| `fuzz_p2p_cmpct_asm` | x86-64 NASM (`bitcoin_p2p/cmpct.asm`) | 782 | 306,458,968,246 | 2.17M/s | 1,217 | 26 | 0 |
-| `fuzz_cluster_mempool` | C (`mempool_cluster.c`) + ASan/UBSan | 782 | 1,571,129,638 | 11.1k/s | 2,247 | 573 | 0 |
-| `fuzz_psbt_descriptor` | C (`descriptor.c`, `psbt_update.c`) + ASan/UBSan | 782 | 3,211,245,409 | 22.9k/s | 31,553 | 4,905 | 0 |
-| `fuzz_wallet_coinsel` | C (`wallet_bnb.c`, `wallet_coinsel.c`) + ASan/UBSan | 782 | 167,923,213 | 1.2k/s | 854 | 248 | 0 |
-| `fuzz_utxo_lsm_chaos` | C + asm (`bitcoin_utxo_lsm.asm`, `utxo_lsm_mm.c`) | 782 | 499,997,200 | 3.5k/s | 621 | 6 | 0 |
-| `fuzz_rpc_http` | Custom target | 205 | 1,906,485,015 | 51.4k/s | 13,155 | 835 | 0 |
-| `fuzz_undo_v3` | Custom target | 205 | 9,174,321,928 | 247.2k/s | 6,615 | 371 | 0 |
-| `fuzz_wallet_crypter` | Custom target | 206 | 538,657,731 | 14.4k/s | 222 | 495 | 0 |
+| `fuzz_tx_asm` | x86-64 NASM (`bitcoin_tx.asm`) | 926 | 487,704,755,197 | 3.16M/s | 1,217 | 15 | 0 |
+| `fuzz_script_asm` | x86-64 NASM (`bitcoin_interp.asm`) | 925 | 110,051,905,778 | 715.0k/s | 10,483 | 63 | 0 |
+| `fuzz_cons_asm` | x86-64 NASM (`bitcoin_cons.asm`) | 925 | 558,023,435,597 | 3.63M/s | 814 | 9 | 0 |
+| `fuzz_miniscript` | C (`miniscript.c`) + ASan/UBSan | 922 | 5,849,875,558 | 38.1k/s | 43,984 | 3,197 | 0 |
+| `fuzz_wallet_addr` | C + asm (`wallet_core.c`, `bech32`) + ASan/UBSan | 923 | 54,773,567,442 | 356.5k/s | 214 | 105 | 0 |
+| `fuzz_rpc_json` | C (`rpc_json.c`) + ASan/UBSan | 920 | 4,894,269,951 | 32.0k/s | 27,805 | 865 | 0 |
+| `fuzz_script_diff_inproc` | x86-64 NASM vs Bitcoin Core v32.1 (`EvalScript`) | 873 | 108,236,030,960 | 704.0k/s | 9,133 | 120 | 0 |
+| `fuzz_tx_diff_core` | x86-64 NASM vs Core v32.1 (`CTransaction`) | 807 | 28,090,412,343 | 193.0k/s | 4,108 | 165 | 0 |
+| `fuzz_muhash_diff` | x86-64 NASM vs Core v32.1 (`MuHash3072`) | 806 | 3,161,929,173 | 21.8k/s | 732 | 32 | 0 |
+| `fuzz_secp256k1_diff` | x86-64 NASM vs `libsecp256k1.a` | 806 | 1,442,573,374 | 9.9k/s | 3,101 | 56 | 0 |
+| `fuzz_bip324_diff` | C + asm vs Core v32.1 (`BIP324Cipher`) | 806 | 1,275,466,678 | 8.8k/s | 1,909 | 208 | 0 |
+| `fuzz_bech32_diff` | x86-64 NASM vs Core v32.1 (`bech32`, `CSHA256`) | 806 | 154,213,618,116 | 1.06M/s | 54 | 41 | 0 |
+| `fuzz_blockfilter_diff` | C (`block_filter.c`) vs Core v32.1 (`GCSFilter`) | 805 | 24,891,233,692 | 171.4k/s | 30,537 | 120 | 0 |
+| `fuzz_p2p_cmpct_asm` | x86-64 NASM (`bitcoin_p2p/cmpct.asm`) | 805 | 316,136,415,495 | 2.18M/s | 1,217 | 26 | 0 |
+| `fuzz_cluster_mempool` | C (`mempool_cluster.c`) + ASan/UBSan | 804 | 1,618,990,580 | 11.2k/s | 2,250 | 573 | 0 |
+| `fuzz_psbt_descriptor` | C (`descriptor.c`, `psbt_update.c`) + ASan/UBSan | 804 | 3,308,332,355 | 22.9k/s | 31,722 | 4,905 | 0 |
+| `fuzz_wallet_coinsel` | C (`wallet_bnb.c`, `wallet_coinsel.c`) + ASan/UBSan | 804 | 173,059,278 | 1.2k/s | 854 | 248 | 0 |
+| `fuzz_utxo_lsm_chaos` | C + asm (`bitcoin_utxo_lsm.asm`, `utxo_lsm_mm.c`) | 804 | 511,703,384 | 3.5k/s | 621 | 6 | 0 |
+| `fuzz_rpc_http` | Custom target | 228 | 2,159,008,410 | 52.3k/s | 13,404 | 835 | 0 |
+| `fuzz_undo_v3` | Custom target | 228 | 10,314,043,533 | 249.9k/s | 6,773 | 371 | 0 |
+| `fuzz_wallet_crypter` | Custom target | 228 | 600,446,049 | 14.5k/s | 223 | 495 | 0 |
 
 ### macOS Apple Silicon (AArch64) Per-Target Cumulative Breakdown
 
